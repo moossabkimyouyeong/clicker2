@@ -231,7 +231,7 @@
             boss: { elem: document.querySelector(".boss-mouse"), hp: 50, show: false }
         };
         let playerATK = 1; 
-        let cookieCount = 2000;
+        let cookieCount = 0;
         let countPerClick = 1;
 
         cookieElem.addEventListener("click", () => {
@@ -297,10 +297,10 @@
                 mouse.normal.show = true;
                 mouse.normal.hp = 5;
             }
-            if(!mouse.boss.show && Math.floor(Math.random()*10) === 7){
+            if(!mouse.boss.show && Math.floor(Math.random()*200) === 7){
                 mouse.boss.elem.classList.add("show");
                 mouse.boss.show = true;
-                mouse.boss.hp = 50;
+                mouse.boss.hp = 25;
             }
         }, 1000);
 
