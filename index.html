@@ -245,8 +245,8 @@
                 items.autoClicker.elems.countElem.innerHTML = items.autoClicker.count;
                 cookieCount -= items.autoClicker.price;
                 cookieCountElem.innerHTML = cookieCount;
-                items.autoClicker.price *= 1.2;
-                items.autoClicker.elem.innerHTML = items.autoClicker.price;
+                items.autoClicker.price = Math.ceil(items.autoClicker.price * 1.2);
+                items.autoClicker.elems.priceElem.innerHTML = items.autoClicker.price;
             }
         });
 
@@ -256,7 +256,7 @@
                 items.upgrade.elems.countElem.innerHTML = items.upgrade.count;
                 countPerClick++;
                 cookieCount -= items.upgrade.price;
-                items.upgrade.price *= 1.2;
+                items.upgrade.price = Math.ceil(items.upgrade.price * 1.2);
                 items.upgrade.elems.priceElem.innerHTML = items.upgrade.price;
             }
         });
@@ -266,7 +266,7 @@
                 items.powerUp.elems.countElem.innerHTML = items.powerUp.count;
                 playerATK++;
                 cookieCount -= items.powerUp.price;
-                items.powerUp.price *= 1.2;
+                items.powerUp.price = Math.ceil(items.powerUp.price * 1.2);
                 items.powerUp.elems.priceElem.innerHTML = items.powerUp.price;
             }
         });
