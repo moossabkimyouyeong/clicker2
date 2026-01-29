@@ -1,0 +1,319 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Cookie Clicker</title>
+    <style>
+        /* ===== 기본 리셋 & 배경 ===== */
+        * {
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, sans-serif;
+        }
+
+        body{
+            margin: 0;
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            background: radial-gradient(circle at top, #2b2f4a, #0f1220);
+            color: #fff;
+        }
+
+        h1 {
+            margin-bottom: 10px;
+            font-size: 2.5rem;
+            letter-spacing: 2px;
+            text-shadow: 0 0 10px rgba(255,255,255,0.3);
+        }
+
+        /* ===== 쿠키 ===== */
+        button{
+            background: transparent;
+            outline: none;
+            border: none;
+        }
+
+        .cookie {
+            width: 140px;
+            transition: transform 0.1s;
+            filter: drop-shadow(0 10px 20px rgba(0,0,0,0.4));
+        }
+
+        button:active {
+            animation: stretchAnimation 0.3s;
+        }
+
+        /* ===== 카운트 ===== */
+        .cookie-count {
+            margin: 15px 0 25px;
+            font-size: 2rem;
+            color: #ffdf6c;
+            text-shadow: 0 0 8px rgba(255,223,108,0.8);
+        }
+
+        /* ===== 아이템 영역 ===== */
+        .item-wrapper {
+            display: flex;
+            justify-content: center;
+            gap: 25px;
+            width: 100%;
+            max-width: 700px;
+        }
+
+        .item{
+            width: 45%;
+            background: linear-gradient(145deg, #1c1f38, #11142a);
+            border-radius: 15px;
+            padding: 20px;
+            text-align: center;
+            box-shadow: 0 10px 25px rgba(0,0,0,0.5);
+            transition: transform 0.2s, box-shadow 0.2s;
+        }
+
+        .item:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 15px 35px rgba(0,0,0,0.7);
+        }
+
+        .item img{
+            width: 70%;
+            margin-bottom: 10px;
+            filter: drop-shadow(0 5px 10px rgba(0,0,0,0.5));
+        }
+
+        .item h4 {
+            margin: 5px 0;
+            font-weight: normal;
+            font-size: 0.95rem;
+            color: #d0d3ff;
+        }
+
+        .item button {
+            margin-top: 10px;
+            padding: 8px 20px;
+            border-radius: 20px;
+            background: linear-gradient(135deg, #6a7cff, #9b6aff);
+            color: white;
+            cursor: pointer;
+            font-weight: bold;
+            transition: background 0.2s, transform 0.1s;
+        }
+
+        .item button:hover {
+            background: linear-gradient(135deg, #7f8cff, #b07cff);
+        }
+
+        .item button:active {
+            transform: scale(0.95);
+        }
+
+        /* ===== 몬스터 ===== */
+        .boss-mouse,
+        .normal-mouse{
+            position: absolute;
+            top: 120px;
+            animation: float 2s ease-in-out infinite;
+            filter: drop-shadow(0 10px 20px rgba(0,0,0,0.6));
+            cursor: pointer;
+        }
+
+        .normal-mouse {
+            width: 120px;
+            left: 10%;
+            display: none;
+        }
+
+        .boss-mouse{
+            width: 220px;
+            right: 10%;
+            display: none;
+        }
+
+        .boss-mouse.show,
+        .normal-mouse.show{
+            display: block;
+        }
+
+        .boss-mouse:active,
+        .normal-mouse:active{
+            animation: shrinkAnimation 0.3s;
+        }
+
+        /* ===== 애니메이션 ===== */
+        @keyframes shrinkAnimation{
+            0%{ transform: scale(1); }
+            50%{ transform: scale(0.7); }
+            100%{ transform: scale(1); }
+        }
+
+        @keyframes stretchAnimation {
+            0% { transform: scale(1); }
+            50% { transform: scale(1.3); }
+            100% { transform: scale(1); }
+        }
+
+        @keyframes float {
+            0%, 100% { transform: translateY(0); }
+            50% { transform: translateY(-10px); }
+        }
+    </style>
+</head>
+<body>
+    <h1>cookie clicker</h1>
+
+    <img src="mouse.png" class="normal-mouse">
+    <img src="boss.png" class="boss-mouse">
+
+    <button><img src="cookie.png" class="cookie"></button>
+
+    <h2 class="cookie-count">0</h2>
+
+    <div class="item-wrapper">
+       <div class="item">
+            <img src="auto.png" alt="auto">
+            <h4>price : <span class="auto-clicker-price">50</span> clicks</h4>
+            <h4>you used : <span class="auto-clicker-count">0</span></h4>
+            <button class="btn1">BUY</button>
+       </div>
+       <div class="item">
+            <img src="upgrade.png" alt="upgrade">
+            <h4>price : <span class="upgrade-price">50</span> clicks</h4>
+            <h4>you used : <span class="upgrade-count">0</span></h4>
+            <button class="btn2">BUY</button>
+       </div>
+       <div class="item">
+            <img src="atk.png" alt="power">
+            <h4>price : <span class="powerup-price">10</span> clicks</h4>
+            <h4>you used : <span class="powerup-count">0</span></h4>
+            <button class="btn3">BUY</button>
+       </div>
+    </div>
+
+    <script>
+        /* 🔒 기존 JS 그대로 */
+        const cookieCountElem = document.querySelector(".cookie-count");
+        const cookieElem = document.querySelector(".cookie");
+        const items = {
+            autoClicker : {
+                count: 0, 
+                price: 50,
+                elems: {
+                    buyElem: document.querySelector(".btn1"),
+                    countElem: document.querySelector(".auto-clicker-count"),
+                    priceElem: document.querySelector(".auto-clicker-price")
+                }
+            },
+            upgrade : {
+                count: 0,
+                price: 50,
+                elems: {
+                    buyElem : document.querySelector(".btn2"),
+                    countElem : document.querySelector(".upgrade-count"),
+                    priceElem : document.querySelector(".upgrade-price")
+                }
+            },
+            powerUp:{
+                count: 0,
+                price: 50,
+                elems: {
+                    buyElem: document.querySelector(".btn3"),
+                    countElem: document.querySelector(".powerup-count"),
+                    priceElem: document.querySelector(".powerup-price")
+                }
+            }
+            
+        };
+        const mouse = {
+            normal: { elem: document.querySelector(".normal-mouse"), hp: 5, show: false },
+            boss: { elem: document.querySelector(".boss-mouse"), hp: 50, show: false }
+        };
+        let playerATK = 1; 
+        let cookieCount = 2000;
+        let countPerClick = 1;
+
+        cookieElem.addEventListener("click", () => {
+            cookieCount += countPerClick;
+            cookieCountElem.innerHTML = cookieCount;
+        });
+
+        items.autoClicker.elems.buyElem.addEventListener("click", () => {
+            if(cookieCount >= items.autoClicker.price){
+                items.autoClicker.count++;
+                items.autoClicker.elems.countElem.innerHTML = items.autoClicker.count;
+                cookieCount -= items.autoClicker.price;
+                cookieCountElem.innerHTML = cookieCount;
+                items.autoClicker.price *= 1.2;
+                items.autoClicker.elem.innerHTML = items.autoClicker.price;
+            }
+        });
+
+        items.upgrade.elems.buyElem.addEventListener("click", () => {
+            if(items.upgrade.price <= cookieCount){
+                items.upgrade.count++;
+                items.upgrade.elems.countElem.innerHTML = items.upgrade.count;
+                countPerClick++;
+                cookieCount -= items.upgrade.price;
+                items.upgrade.price *= 1.2;
+                items.upgrade.elems.priceElem.innerHTML = items.upgrade.price;
+            }
+        });
+        items.powerUp.elems.buyElem.addEventListener("click", () => {
+            if(items.powerUp.price <= cookieCount){
+                items.powerUp.count++;
+                items.powerUp.elems.countElem.innerHTML = items.powerUp.count;
+                playerATK++;
+                cookieCount -= items.powerUp.price;
+                items.powerUp.price *= 1.2;
+                items.powerUp.elems.priceElem.innerHTML = items.powerUp.price;
+            }
+        });
+        mouse.normal.elem.addEventListener("click", () => {
+            mouse.normal.hp -= playerATK;
+            if(mouse.normal.hp <= 0){
+                mouse.normal.elem.classList.remove("show");
+                mouse.normal.show = false;
+            }
+        });
+
+        mouse.boss.elem.addEventListener("click", () => {
+            mouse.boss.hp -= playerATK;
+            if(mouse.boss.hp <= 0){
+                mouse.boss.elem.classList.remove("show");
+                mouse.boss.show = false;
+            }
+        });
+
+        setInterval(() => {
+            cookieCount += items.autoClicker.count;
+            cookieCountElem.innerHTML = cookieCount;
+        }, 800);
+
+        setInterval(() => {
+            if(!mouse.normal.show && Math.floor(Math.random()*10) === 7){
+                mouse.normal.elem.classList.add("show");
+                mouse.normal.show = true;
+                mouse.normal.hp = 5;
+            }
+            if(!mouse.boss.show && Math.floor(Math.random()*10) === 7){
+                mouse.boss.elem.classList.add("show");
+                mouse.boss.show = true;
+                mouse.boss.hp = 50;
+            }
+        }, 1000);
+
+        setInterval(() => {
+            if(mouse.normal.show){
+                cookieCount -= Math.ceil(cookieCount * 0.05);
+                cookieCountElem.innerHTML = cookieCount;
+            }
+            if(mouse.boss.show){
+                cookieCount -= Math.ceil(cookieCount * 0.5);
+                cookieCountElem.innerHTML = cookieCount;
+            }
+        }, 4000);
+    </script>
+</body>
+</html>
